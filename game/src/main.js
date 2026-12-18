@@ -1,134 +1,100 @@
-// Boot and the one loop: input is read every frame, the world advances in fixed 1/60 s steps
-// (several in a slow frame, none in a fast one), and the renderer paints what is there. The game
-// moves between four screens: title, play, paused and game over.
-//
-// ?seed=N fixes the falling pattern. ?shot=start|play|end (with &seed=N) stages that scene
-// instead of running the loop, paints it twice and sets window.__shotReady for a screenshot.
-import { BEST_KEY, LIVES, STEP } from './config.js';
-import { createRandom } from './random.js';
-import { createWorld, EVENT_HIT, EVENT_OVER } from './world.js';
-import { ACTION_CONFIRM, ACTION_PAUSE, createInput } from './input.js';
-import { createRenderer, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE } from './render.js';
-import { stageShot } from './shots.js';
-
-/** The longest frame the loop catches up on; a longer stall (a hidden tab) is dropped, not replayed. */
-const MAX_FRAME = 0.25;
+// Boot: the canvas view, the synth, the six screens and the one frame loop. Mouse and keyboard go
+// to the current screen. ?shot=NAME&seed=N stages a screenshot scene instead of running the loop,
+// paints it twice and sets window.__shotReady.
+import { createCanvasView } from './render/canvas-view.js';
+import { createSynth } from './audio/sound-synth.js';
+import { createSfx } from './audio/sfx-cues.js';
+import { createRng } from './core/shuffle-rng.js';
+import { loadDeck } from './cards/deck-storage.js';
+import { STARTER_DECK } from './cards/deck-builder.js';
+import { createRouter } from './screens/screen-router.js';
+import { createTitleScreen } from './screens/title-screen.js';
+import { createRivalSelect } from './screens/rival-select.js';
+import { createTableScreen } from './screens/table-screen.js';
+import { createResultsScreen } from './screens/results-screen.js';
+import { createHowToPlayScreen } from './screens/how-to-play.js';
+import { createDeckScreen } from './screens/deck-screen.js';
+import { attachMouse } from './input/input-mouse.js';
+import { attachKeyboard } from './input/input-keyboard.js';
+import { stageShot } from './shots/shot-scenes.js';
 
 const params = new URLSearchParams(window.location.search);
 const shot = params.get('shot');
 const seedParam = Number.parseInt(params.get('seed') ?? '', 10);
-const seed = Number.isInteger(seedParam) ? seedParam : Math.floor(Math.random() * 4294967296);
+const seed = Number.isInteger(seedParam) ? seedParam : Math.floor(Math.random() * 1e9);
 
 const canvas = document.getElementById('game');
 const status = document.getElementById('status');
-const world = createWorld(createRandom(seed));
-const renderer = createRenderer(canvas);
+const view = createCanvasView(canvas);
+const synth = createSynth();
+const fxRng = createRng(seed ^ 0x5eed);
 
-function readBest() {
-  try {
-    return Number.parseInt(window.localStorage.getItem(BEST_KEY) ?? '0', 10) || 0;
-  } catch {
-    return 0;
-  }
+const app = {
+  synth,
+  sfx: createSfx(synth),
+  settings: { rivalId: 'cinder', deck: shot ? loadDeckForShot() : loadDeck() },
+  history: [],
+  fxRandom: () => fxRng.next(),
+  go: (name, p) => router.go(name, p),
+  announce: (name) => {
+    if (status) status.textContent = `Moonwake: ${name} screen`;
+  },
+};
+
+function loadDeckForShot() {
+  // Staged screenshots always use the starter deck, whatever this browser saved.
+  return [...STARTER_DECK];
 }
 
-function saveBest(value) {
-  try {
-    window.localStorage.setItem(BEST_KEY, String(value));
-  } catch {
-    // Storage can be off (private windows): the best score then lasts this visit only.
-  }
+const screens = {
+  title: createTitleScreen(app),
+  rivals: createRivalSelect(app),
+  table: createTableScreen(app),
+  results: createResultsScreen(app),
+  howto: createHowToPlayScreen(app),
+  deck: createDeckScreen(app),
+};
+const router = createRouter(app, screens);
+window.__moonwake = { app, router, screens };
+
+function paint() {
+  view.begin();
+  router.draw(view.ctx);
 }
 
-function runShot(name) {
-  const scene = stageShot(name, world);
+if (shot) {
+  stageShot(shot, app, router, screens, seed);
   let painted = 0;
-  function paint() {
-    renderer.draw(world.state, scene.screen, scene.best);
+  const frame = () => {
+    paint();
     painted += 1;
-    if (painted < 2) requestAnimationFrame(paint);
+    if (painted < 2) requestAnimationFrame(frame);
     else window.__shotReady = true;
-  }
-  requestAnimationFrame(paint);
-}
-
-function runGame() {
-  const input = createInput(canvas);
-  let screen = SCREEN_TITLE;
-  let best = readBest();
-  let accumulator = 0;
-  let last = performance.now();
-
-  // Screen readers (and anyone watching the page's text) hear the screen changes and each hit.
-  function announce(message) {
-    status.textContent = message;
-  }
-
-  function startGame() {
-    world.reset();
-    accumulator = 0;
-    screen = SCREEN_PLAY;
-    announce(`Playing. ${LIVES} lives.`);
-  }
-
-  function endGame() {
-    screen = SCREEN_OVER;
-    if (world.state.score > best) {
-      best = world.state.score;
-      saveBest(best);
-    }
-    announce(`Game over. Score ${world.state.score}. Best ${best}.`);
-  }
-
-  function handleActions() {
-    const actions = input.takeActions();
-    if (actions & ACTION_CONFIRM && (screen === SCREEN_TITLE || screen === SCREEN_OVER)) startGame();
-    else if (actions & ACTION_PAUSE && screen === SCREEN_PLAY) {
-      screen = SCREEN_PAUSED;
-      announce('Paused.');
-    } else if (actions & (ACTION_PAUSE | ACTION_CONFIRM) && screen === SCREEN_PAUSED) {
-      screen = SCREEN_PLAY;
-      announce('Playing.');
-    }
-  }
-
-  function step() {
-    if (screen === SCREEN_TITLE) {
-      world.step(STEP, 0, true);
-      return;
-    }
-    const events = world.step(STEP, input.direction(), false);
-    if (events & EVENT_OVER) endGame();
-    else if (events & EVENT_HIT) announce(world.state.lives === 1 ? 'Hit. 1 life left.' : `Hit. ${world.state.lives} lives left.`);
-  }
-
-  function frame(now) {
-    requestAnimationFrame(frame);
-    accumulator += Math.min((now - last) / 1000, MAX_FRAME);
-    last = now;
-    handleActions();
-    if (screen === SCREEN_TITLE || screen === SCREEN_PLAY) {
-      while (accumulator >= STEP && (screen === SCREEN_TITLE || screen === SCREEN_PLAY)) {
-        step();
-        accumulator -= STEP;
-      }
-    } else {
-      accumulator = 0;
-    }
-    renderer.draw(world.state, screen, best);
-  }
-
-  // Leaving the tab pauses a running game rather than letting blocks fall unseen.
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && screen === SCREEN_PLAY) {
-      screen = SCREEN_PAUSED;
-      announce('Paused.');
-    }
-  });
-
-  announce('Block Dodger. Press Space or click to start.');
+  };
   requestAnimationFrame(frame);
+} else {
+  router.go('title');
+  attachMouse(canvas, view, {
+    down: (x, y) => {
+      synth.unlock();
+      router.pointerDown(x, y);
+    },
+    move: (x, y) => router.pointerMove(x, y),
+    up: (x, y) => router.pointerUp(x, y),
+  });
+  attachKeyboard((found) => {
+    synth.unlock();
+    router.action(found);
+  });
+  // ?speed=N runs the clock N times faster (the browser smoke test uses it); normal play is 1.
+  const speed = Math.min(8, Math.max(0.25, Number(params.get('speed')) || 1));
+  let last = performance.now();
+  const loop = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    for (let i = 0; i < Math.ceil(speed); i += 1) router.update(dt * (speed / Math.ceil(speed)));
+    paint();
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
 }
-
-if (shot) runShot(shot);
-else runGame();
