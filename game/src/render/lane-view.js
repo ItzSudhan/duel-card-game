@@ -3,7 +3,7 @@
 import { COLORS, FONTS, font } from './palette.js';
 import { drawText, roundRect } from './text-kit.js';
 import { drawSuitGlyph } from './suit-glyphs.js';
-import { laneSlot } from './table-layout.js';
+import { laneSlot, LAYOUT } from './table-layout.js';
 import { LANE_MAX } from '../core/game-config.js';
 
 export function drawSwordIcon(ctx, x, y, s, color) {
@@ -53,7 +53,7 @@ export function drawLaneFrame(ctx, box, options) {
   ctx.strokeStyle = options.target ? COLORS.gold : strike ? 'rgba(255, 106, 77, 0.6)' : 'rgba(95, 178, 255, 0.6)';
   ctx.stroke();
 
-  const card = options.side === 'player' ? { w: 104, h: 146 } : { w: 86, h: 120 };
+  const card = LAYOUT.laneCard[options.side];
   for (let i = 0; i < LANE_MAX; i += 1) {
     const slot = laneSlot(options.side, options.lane, i);
     roundRect(ctx, slot.x - card.w / 2, slot.y - card.h / 2, card.w, card.h, 9);
@@ -64,16 +64,16 @@ export function drawLaneFrame(ctx, box, options) {
     ctx.setLineDash([]);
   }
 
-  const headY = box.y + 4;
-  roundRect(ctx, box.x + 8, headY, box.w - 16, 22, 8);
+  const headY = box.y + 3;
+  roundRect(ctx, box.x + 8, headY, box.w - 16, 20, 8);
   ctx.fillStyle = 'rgba(0,0,0,0.35)';
   ctx.fill();
-  if (strike) drawSwordIcon(ctx, box.x + 22, headY + 11, 18, tint);
-  else drawShieldIcon(ctx, box.x + 22, headY + 11, 17, tint);
-  drawText(ctx, options.title, box.x + 36, headY + 17, { font: font(800, 14, FONTS.ui), color: tint });
-  if (options.sub) drawText(ctx, options.sub, box.x + box.w / 2 + 34, headY + 16, { font: font(700, 12, FONTS.ui), color: COLORS.inkDim, align: 'center' });
+  if (strike) drawSwordIcon(ctx, box.x + 22, headY + 10, 17, tint);
+  else drawShieldIcon(ctx, box.x + 22, headY + 10, 16, tint);
+  drawText(ctx, options.title, box.x + 36, headY + 15, { font: font(800, 14, FONTS.ui), color: tint });
+  if (options.sub) drawText(ctx, options.sub, box.x + box.w / 2 + 34, headY + 15, { font: font(800, 13, FONTS.ui), color: options.subColor ?? COLORS.inkDim, align: 'center' });
   if (options.total !== undefined) {
-    drawText(ctx, String(options.total), box.x + box.w - 16, headY + 19, {
+    drawText(ctx, String(options.total), box.x + box.w - 16, headY + 18, {
       font: font(900, 22, FONTS.ui), color: '#fff', align: 'right', stroke: strike ? '#5a0d05' : '#082252', strokeWidth: 4,
     });
   }

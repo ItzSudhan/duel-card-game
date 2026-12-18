@@ -102,4 +102,4 @@ if (problems.length > 0) {
   console.error('chrome smoke FAILED:\n  ' + problems.join('\n  '));
   process.exit(1);
 }
-console.log('chrome smoke: played through menus, 4+ rounds and a finished duel with no console errors');
+console.log('chrome smoke: played through menus, 3+ rounds and a finished duel with no console errors');

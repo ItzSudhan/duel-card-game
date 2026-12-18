@@ -10,9 +10,9 @@ export const LAYOUT = {
   rivalDiscard: { x: 1200, y: 56 },
   lanes: {
     rival: { strike: { x: 250, y: 112, w: 372, h: 146 }, ward: { x: 658, y: 112, w: 372, h: 146 } },
-    player: { strike: { x: 250, y: 318, w: 372, h: 170 }, ward: { x: 658, y: 318, w: 372, h: 170 } },
+    player: { strike: { x: 250, y: 316, w: 372, h: 176 }, ward: { x: 658, y: 316, w: 372, h: 176 } },
   },
-  laneCard: { rival: { w: 86, h: 120 }, player: { w: 104, h: 146 } },
+  laneCard: { rival: { w: 82, h: 115 }, player: { w: 104, h: 146 } },
   intent: { x: 250, y: 266, w: 780, h: 44 },
   moon: { x: 126, y: 214, r: 50 },
   log: { x: 1050, y: 112, w: 214, h: 376 },
@@ -31,7 +31,8 @@ export function laneSlot(side, lane, index) {
   const gap = (box.w - LANE_MAX * card.w) / (LANE_MAX + 1);
   return {
     x: box.x + gap + card.w / 2 + index * (card.w + gap),
-    y: box.y + box.h - card.h / 2 - 8,
+    // Cards sit low in the lane so the header strip above them stays readable.
+    y: box.y + box.h - card.h / 2 - 5,
   };
 }
 

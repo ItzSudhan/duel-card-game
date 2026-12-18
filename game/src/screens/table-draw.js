@@ -92,8 +92,10 @@ export function drawTableScene(ctx, view) {
   const rivalRevealed = view.revealRival;
   drawLaneFrame(ctx, lanes.rival.strike, { side: 'rival', lane: 'strike', title: 'RIVAL STRIKE', total: rivalRevealed ? live.rival.strike.power : undefined, sub: rivalRevealed ? '' : 'face down' });
   drawLaneFrame(ctx, lanes.rival.ward, { side: 'rival', lane: 'ward', title: 'RIVAL WARD', total: rivalRevealed ? live.rival.ward.power : undefined, sub: rivalRevealed ? '' : 'face down' });
-  drawLaneFrame(ctx, lanes.player.strike, { side: 'player', lane: 'strike', title: 'YOUR STRIKE', total: live.player.strike.power, target: view.dropLane === 'strike' });
-  drawLaneFrame(ctx, lanes.player.ward, { side: 'player', lane: 'ward', title: 'YOUR WARD', total: live.player.ward.power, target: view.dropLane === 'ward' });
+  const dealSub = live.player.strike.power > 0 || view.outgoing > 0 ? `HITS FOR ${view.outgoing}` : 'drop cards here';
+  const wardSub = live.player.ward.power > 0 ? `BLOCKS ${view.blocking}` : 'drop cards here';
+  drawLaneFrame(ctx, lanes.player.strike, { side: 'player', lane: 'strike', title: 'YOUR STRIKE', total: live.player.strike.power, target: view.dropLane === 'strike', sub: dealSub, subColor: '#ffd1c4' });
+  drawLaneFrame(ctx, lanes.player.ward, { side: 'player', lane: 'ward', title: 'YOUR WARD', total: live.player.ward.power, target: view.dropLane === 'ward', sub: wardSub, subColor: '#cfe6ff' });
   drawChips(ctx, live.player.strike.chips, lanes.player.strike.x + 6, lanes.player.strike.y + lanes.player.strike.h + 5, { scale: 0.92 });
   drawChips(ctx, live.player.ward.chips, lanes.player.ward.x + 6, lanes.player.ward.y + lanes.player.ward.h + 5, { scale: 0.92 });
 

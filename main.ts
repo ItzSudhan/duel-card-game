@@ -10,6 +10,10 @@
 // and announce their intent. The screenshots are staged by the game's own ?shot= scenes
 // (shots.json, tools/take-shots.mjs).
 //
+// Tests: tests/logic-test.mjs plays thousands of headless rounds against every rival;
+// tests/chrome-smoke.mjs drives the real page in headless Chrome and fails on any console error.
+// The output is deterministic: two runs of this program write identical bytes.
+//
 // Serve it locally with `node serve.ts`, then open http://localhost:8080.
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts

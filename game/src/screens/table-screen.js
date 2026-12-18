@@ -258,9 +258,10 @@ export function createTableScreen(app) {
       const live = liveScores();
       const intent = t.frozen ? lastIntent : rivalIntent(t.match);
       const hits = strikeOutcome(live.rival, live.player);
+      const mine = strikeOutcome(live.player, live.rival);
       const thornsBack = live.player.strike.power > 0 ? live.rival.ward.thorns : 0;
       drawTableScene(ctx, {
-        match: t.match, bank: t.bank, time, live, intent, incoming: hits.damage + thornsBack,
+        match: t.match, bank: t.bank, time, live, intent, incoming: hits.damage + thornsBack, outgoing: mine.damage + (live.rival.strike.power > 0 ? live.player.ward.thorns : 0), blocking: hits.blocked,
         shownLife, ghostLife, moonPulse, intentPulse, revealRival: t.revealRival, rivalFaceUp: t.rivalFaceUp,
         instances, picked, dropLane, busy, endHot, hint: hint(),
         handUids: new Set(t.match.sides.player.hand.map((c) => c.uid)),
