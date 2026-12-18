@@ -50,6 +50,7 @@ const app = {
   settings: { rivalId: 'cinder', deck: shot ? loadDeckForShot() : loadDeck() },
   history: [],
   progress: createProgress({ persist: !shot }),
+  shot: Boolean(shot),
   fxRandom: () => fxRng.next(),
   go: (name, p) => router.go(name, p),
   announce: (name) => {

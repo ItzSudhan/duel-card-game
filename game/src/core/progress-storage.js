@@ -34,6 +34,13 @@ export function createProgress({ persist = true } = {}) {
       if (!r || typeof r !== 'object') return blank();
       return { wins: Number(r.wins) || 0, losses: Number(r.losses) || 0, fastest: Number(r.fastest) || 0 };
     },
+    /** How many duels have finished, against anyone (0 means this is a first-time player). */
+    played() {
+      return Object.keys(record).reduce((sum, id) => {
+        const r = this.get(id);
+        return sum + r.wins + r.losses;
+      }, 0);
+    },
     /** Note a finished duel. */
     note(rivalId, won, rounds) {
       const r = this.get(rivalId);

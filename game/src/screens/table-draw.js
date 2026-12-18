@@ -9,6 +9,7 @@ import { LAYOUT } from '../render/table-layout.js';
 import { drawChips, drawLaneFrame } from '../render/lane-view.js';
 import { drawIntentBanner } from '../render/intent-banner.js';
 import { drawSpeechBubble } from '../render/speech-bubble.js';
+import { drawCoachMark } from '../render/coach-marks.js';
 import { drawMoonDial } from '../render/moon-dial.js';
 import { drawLogPanel } from '../render/log-panel.js';
 import { drawPile } from '../render/pile-view.js';
@@ -131,6 +132,7 @@ export function drawTableScene(ctx, view) {
   view.particles.draw(ctx);
   view.floaters.draw(ctx);
   view.banners.draw(ctx, 640, 300);
+  if (view.coach) drawCoachMark(ctx, view.coach, time);
   ctx.restore();
   if (view.hint) {
     roundRect(ctx, 440, 772, 400, 24, 12);

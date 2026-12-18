@@ -24,6 +24,7 @@ import { COLORS } from '../render/palette.js';
 import { drawTableScene, SPRITE_W } from './table-draw.js';
 import { scheduleResolve } from './resolve-sequence.js';
 import { drawHowToPlay } from './how-to-play.js';
+import { coachNote } from '../render/coach-marks.js';
 
 export function createTableScreen(app) {
   const t = {
@@ -53,6 +54,7 @@ export function createTableScreen(app) {
   let intentPulse = 0;
   let lastIntent = null;
   let voice = { text: '', at: 0 };
+  let coaching = false;
   let knownChips = new Set();
   let showHelp = false;
   let endHot = false;
@@ -227,6 +229,11 @@ export function createTableScreen(app) {
     return t.match.sides.player.hand.map((c) => t.bank.get(c.uid));
   }
 
+  function laneCount() {
+    const lanes = t.match.sides.player.lanes;
+    return lanes.strike.length + lanes.ward.length;
+  }
+
   function hint() {
     if (busy) return 'The round resolves…';
     if (picked) return `${cardById(t.match.sides.player.hand.find((c) => c.uid === picked)?.id ?? 'cinder-mote').name}: click a lane, or press S (strike) / D (ward)`;
@@ -236,6 +243,8 @@ export function createTableScreen(app) {
   const screen = {
     name: 'table',
     enter(params = {}) {
+      // First-time players get two notes through round 1; staged screenshots never show them.
+      coaching = !app.shot && app.progress.played() === 0;
       newMatch({ seed: params.seed ?? Math.floor(Math.random() * 1e9), rivalId: params.rivalId ?? app.settings.rivalId, playerDeck: app.settings.deck });
     },
     update(dt) {
@@ -266,6 +275,7 @@ export function createTableScreen(app) {
       drawTableScene(ctx, {
         match: t.match, bank: t.bank, time, live, intent, incoming: hits.damage + thornsBack, outgoing: mine.damage + (live.rival.strike.power > 0 ? live.player.ward.thorns : 0), blocking: hits.blocked,
         voice: voice.text, voiceAge: time - voice.at,
+        coach: coaching && t.match.round === 1 && !busy && !picked && !drag?.moved && !showHelp ? coachNote(laneCount()) : null,
         shownLife, ghostLife, moonPulse, intentPulse, revealRival: t.revealRival, rivalFaceUp: t.rivalFaceUp,
         instances, picked, dropLane, busy, endHot, hint: hint(),
         handUids: new Set(t.match.sides.player.hand.map((c) => c.uid)),
