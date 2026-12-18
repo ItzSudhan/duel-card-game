@@ -51,7 +51,13 @@ export function createFountain(rng) {
       cards = cards.filter((c) => c.y < 1100);
       bits = bits.filter((b) => b.y < 900);
     },
+    /** Everything at once (cards over confetti). */
     draw(ctx) {
+      this.drawConfetti(ctx);
+      this.drawCards(ctx);
+    },
+    /** Confetti and ash only: the results screen draws these in front of its panels. */
+    drawConfetti(ctx) {
       for (const b of bits) {
         if (b.age < 0) continue;
         ctx.save();
@@ -61,6 +67,9 @@ export function createFountain(rng) {
         ctx.fillRect(-b.w / 2, -b.w / 4, b.w, b.w / 2);
         ctx.restore();
       }
+    },
+    /** The tumbling cards only: drawn behind the results panels so the stats stay readable. */
+    drawCards(ctx) {
       for (const c of cards) {
         if (c.age < 0) continue;
         const view = flipView(0.5 + 0.5 * Math.cos(c.flip * Math.PI));

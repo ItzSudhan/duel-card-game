@@ -48,7 +48,6 @@ const app = {
   synth,
   sfx: createSfx(synth),
   settings: { rivalId: 'cinder', deck: shot ? loadDeckForShot() : loadDeck() },
-  history: [],
   progress: createProgress({ persist: !shot }),
   shot: Boolean(shot),
   fxRandom: () => fxRng.next(),

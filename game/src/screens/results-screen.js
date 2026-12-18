@@ -78,6 +78,7 @@ export function createResultsScreen(app) {
   let time = 0;
   let match = null;
   let hot = -1;
+  let milestone = '';
   const fountain = createFountain(() => app.fxRandom());
 
   const choose = (id) => {
@@ -94,8 +95,11 @@ export function createResultsScreen(app) {
       time = 0;
       fountain.clear();
       const won = match.outcome === 'win';
-      app.history.push({ outcome: match.outcome, rival: match.rival.name, rounds: match.round });
+      const before = app.progress.get(match.rival.id);
       app.progress.note(match.rival.id, won, match.round);
+      milestone = '';
+      if (won && before.wins === 0) milestone = `FIRST WIN OVER ${match.rival.name}!`;
+      else if (won && match.round < before.fastest) milestone = `NEW FASTEST WIN: ${match.round} ROUNDS!`;
       if (won) {
         const ids = [...match.sides.player.discard, ...match.sides.player.hand, ...match.sides.player.deck].slice(0, 10).map((c) => c.id);
         fountain.launch(ids, 640, 820, SUIT_ORDER.map((s) => SUITS[s].color).concat([COLORS.gold, '#ffffff']));
@@ -131,6 +135,8 @@ export function createResultsScreen(app) {
         ctx.lineTo(668, 236);
         ctx.stroke();
       }
+      // The victory cards tumble behind the title and panels; confetti and ash fall in front.
+      fountain.drawCards(ctx);
       const title = won ? 'VICTORY' : 'DEFEAT';
       ctx.drawImage(cached(`result-title|${title}`, 1000, 240, (g) => {
         drawText(g, title, 500, 170, {
@@ -139,14 +145,16 @@ export function createResultsScreen(app) {
         });
       }), 140, 130, 1000, 240);
       const line = won ? `You broke ${match.rival.name} in ${match.round} rounds` : `${match.rival.name} broke you in round ${match.round}`;
-      drawText(ctx, line, 640, 344, { font: font(800, 24, FONTS.ui), color: COLORS.ink, align: 'center' });
+      // A dark outline keeps these lines readable over the tumbling cards behind them.
+      const ink = { stroke: '#070b18', strokeWidth: 7 };
+      drawText(ctx, line, 640, 344, { font: font(800, 24, FONTS.ui), color: COLORS.ink, align: 'center', ...ink });
 
       const you = Math.max(0, match.sides.player.life);
       const foe = Math.max(0, match.sides.rival.life);
       drawHeart(ctx, 470, 388, 30, COLORS.life);
-      drawText(ctx, `YOU ${you}`, 492, 400, { font: font(900, 34, FONTS.ui), color: won ? COLORS.good : '#ffb3b3' });
-      drawText(ctx, '—', 640, 400, { font: font(900, 34, FONTS.ui), color: COLORS.inkDim, align: 'center' });
-      drawText(ctx, `RIVAL ${foe}`, 690, 400, { font: font(900, 34, FONTS.ui), color: won ? '#ffb3b3' : COLORS.strike });
+      drawText(ctx, `YOU ${you}`, 492, 400, { font: font(900, 34, FONTS.ui), color: won ? COLORS.good : '#ffb3b3', ...ink });
+      drawText(ctx, '—', 640, 400, { font: font(900, 34, FONTS.ui), color: COLORS.inkDim, align: 'center', ...ink });
+      drawText(ctx, `RIVAL ${foe}`, 690, 400, { font: font(900, 34, FONTS.ui), color: won ? '#ffb3b3' : COLORS.strike, ...ink });
 
       const s = match.stats;
       drawPanel(ctx, 120, 430, 500, 250);
@@ -170,11 +178,11 @@ export function createResultsScreen(app) {
       if (fav) drawText(ctx, `FAVOURITE: ${fav}`, 600, 660, { font: font(800, 14, FONTS.ui), color: COLORS.gold, align: 'right', maxWidth: 170 });
       drawLifeChart(ctx, 660, 430, 500, 250, match.lifeHistory, Math.max(match.sides.player.maxLife, match.sides.rival.maxLife));
 
-      const wins = app.history.filter((h) => h.outcome === 'win').length;
-      const losses = app.history.length - wins;
-      drawText(ctx, `RECORD THIS SESSION: ${wins} WIN${wins === 1 ? '' : 'S'} · ${losses} LOSS${losses === 1 ? '' : 'ES'}`, 640, 786, { font: font(700, 13, FONTS.ui), color: COLORS.inkDim, align: 'center' });
+      const record = app.progress.get(match.rival.id);
+      const tally = `VS ${match.rival.name}: ${record.wins} WIN${record.wins === 1 ? '' : 'S'} · ${record.losses} LOSS${record.losses === 1 ? '' : 'ES'}`;
+      drawText(ctx, milestone ? `${milestone}  ·  ${tally}` : tally, 640, 786, { font: font(800, 13, FONTS.ui), color: milestone ? COLORS.gold : COLORS.inkDim, align: 'center' });
       BUTTONS.forEach((b, i) => drawButton(ctx, b, { primary: i === 0, hot: hot === i, size: 20 }));
-      fountain.draw(ctx);
+      fountain.drawConfetti(ctx);
     },
     pointerDown(x, y) {
       const i = BUTTONS.findIndex((b) => hitButton(b, x, y));

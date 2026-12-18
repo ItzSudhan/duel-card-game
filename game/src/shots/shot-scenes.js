@@ -115,7 +115,7 @@ export function stageShot(name, app, router, screens, seed) {
       return;
     case 'win': {
       const match = findOutcome(seed, 'vesper', 'sharp', 'win', app.settings.deck);
-      app.history.push({ outcome: 'loss' });
+      app.progress.note('vesper', false, 9); // an earlier loss, so the record reads 1 win · 1 loss
       router.go('results', { match });
       run(screens.results, 0.8);
       return;
