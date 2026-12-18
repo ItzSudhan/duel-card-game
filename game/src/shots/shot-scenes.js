@@ -127,6 +127,9 @@ export function stageShot(name, app, router, screens, seed) {
       return;
     }
     case 'rivals':
+      // A sample record (kept in memory only in shot mode): one rival beaten, one tried.
+      app.progress.note('cinder', true, 6);
+      app.progress.note('vesper', false, 9);
       router.go('rivals');
       screens.rivals.pointerMove(256, 400);
       return;

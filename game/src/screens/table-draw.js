@@ -8,6 +8,7 @@ import { drawTable } from '../render/table-felt.js';
 import { LAYOUT } from '../render/table-layout.js';
 import { drawChips, drawLaneFrame } from '../render/lane-view.js';
 import { drawIntentBanner } from '../render/intent-banner.js';
+import { drawSpeechBubble } from '../render/speech-bubble.js';
 import { drawMoonDial } from '../render/moon-dial.js';
 import { drawLogPanel } from '../render/log-panel.js';
 import { drawPile } from '../render/pile-view.js';
@@ -46,7 +47,10 @@ function drawRivalBand(ctx, view) {
   drawText(ctx, `ENERGY ${side.energyMax}`, box.x + box.w - 14, box.y + 62, { font: font(900, 15, FONTS.ui), color: COLORS.energy, align: 'right' });
 
   const hand = LAYOUT.rivalHand;
-  drawText(ctx, `RIVAL HAND ${side.hand.length}`, hand.cx + side.hand.length * 17 + 30, hand.y + 6, { font: font(900, 15, FONTS.ui), color: COLORS.ink });
+  drawText(ctx, `HAND ${side.hand.length}`, hand.cx - side.hand.length * 17 - 34, hand.y + 6, { font: font(900, 15, FONTS.ui), color: COLORS.ink, align: 'right' });
+  const fanRight = hand.cx + Math.max(0, side.hand.length - 1) * 17 + hand.w / 2;
+  // The bubble sits just right of the fan, so its tail stays short however many cards the rival holds.
+  drawSpeechBubble(ctx, { ...LAYOUT.rivalVoice, x: fanRight + 22 }, view.voice, view.voiceAge, SUITS[rival.suit].color, fanRight + 6, hand.y);
   drawPile(ctx, LAYOUT.rivalDeck.x, LAYOUT.rivalDeck.y - 8, 44, 62, 'DECK', side.deck, false);
   drawPile(ctx, LAYOUT.rivalDiscard.x, LAYOUT.rivalDiscard.y - 8, 44, 62, 'DISCARD', side.discard, true, favouredSuit(match.moon));
 }

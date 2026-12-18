@@ -7,6 +7,7 @@ import { placeBlocker, placeCard, recallCard, canRecall } from '../rules/placeme
 import { scoreSide, strikeOutcome } from '../rules/resolve-round.js';
 import { favouredSuit } from '../rules/moon-phase.js';
 import { rivalIntent } from '../rival/rival-intent.js';
+import { rivalLine } from '../rival/rival-voice.js';
 import { cardById } from '../cards/card-catalog.js';
 import { SUITS } from '../cards/suits.js';
 import { createSpriteBank } from '../fx/card-sprites.js';
@@ -51,6 +52,7 @@ export function createTableScreen(app) {
   let moonPulse = 0;
   let intentPulse = 0;
   let lastIntent = null;
+  let voice = { text: '', at: 0 };
   let knownChips = new Set();
   let showHelp = false;
   let endHot = false;
@@ -102,6 +104,7 @@ export function createTableScreen(app) {
     const events = beginRound(t.match);
     handleEvents(events);
     lastIntent = rivalIntent(t.match);
+    voice = { text: rivalLine(t.match, lastIntent), at: time };
     busy = false;
   }
 
@@ -262,6 +265,7 @@ export function createTableScreen(app) {
       const thornsBack = live.player.strike.power > 0 ? live.rival.ward.thorns : 0;
       drawTableScene(ctx, {
         match: t.match, bank: t.bank, time, live, intent, incoming: hits.damage + thornsBack, outgoing: mine.damage + (live.rival.strike.power > 0 ? live.player.ward.thorns : 0), blocking: hits.blocked,
+        voice: voice.text, voiceAge: time - voice.at,
         shownLife, ghostLife, moonPulse, intentPulse, revealRival: t.revealRival, rivalFaceUp: t.rivalFaceUp,
         instances, picked, dropLane, busy, endHot, hint: hint(),
         handUids: new Set(t.match.sides.player.hand.map((c) => c.uid)),

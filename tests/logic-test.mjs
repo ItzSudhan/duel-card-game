@@ -7,6 +7,7 @@ import { beginRound, endRound } from '../game/src/rules/turn-flow.js';
 import { cardCount } from '../game/src/rules/dealer.js';
 import { autopilotCommit } from '../game/src/rival/autopilot.js';
 import { RIVALS } from '../game/src/rival/rival-roster.js';
+import { rivalLine } from '../game/src/rival/rival-voice.js';
 import { CATALOG } from '../game/src/cards/card-catalog.js';
 import { STARTER_DECK, isLegalDeck, rivalDeckIds } from '../game/src/cards/deck-builder.js';
 import { scoreLane } from '../game/src/rules/lane-scoring.js';
@@ -28,6 +29,20 @@ check(CATALOG.length >= 30, `catalog has ${CATALOG.length} cards`);
 check(new Set(CATALOG.map((c) => c.name)).size === CATALOG.length, 'card names are unique');
 check(CATALOG.every((c) => c.text.length > 0 && c.cost >= 1 && c.cost <= 3), 'every card has text and a cost 1-3');
 check(isLegalDeck(STARTER_DECK), 'starter deck is legal');
+check(RIVALS.map((r) => r.difficulty).join(',') === 'EASY,MEDIUM,HARD', 'rivals are listed easiest first');
+
+// Every rival has a line for every mood, every round, whether ahead or behind.
+for (const rival of RIVALS) {
+  for (const mood of ['ATTACK', 'GUARD', 'BALANCED']) {
+    for (let round = 1; round <= 9; round += 1) {
+      for (const lives of [[60, 40], [40, 60], [50, 50]]) {
+        const fake = { rival, round, sides: { rival: { life: lives[0] }, player: { life: lives[1] } } };
+        const line = rivalLine(fake, { mood, strike: round, ward: 2 });
+        check(typeof line === 'string' && line.length > 4 && line.length < 48, `${rival.id} has a ${mood} line for round ${round}`);
+      }
+    }
+  }
+}
 for (const rival of RIVALS) check(isLegalDeck(rivalDeckIds(rival)), `${rival.id} deck is legal`);
 
 // Combo rules on hand-picked lanes.

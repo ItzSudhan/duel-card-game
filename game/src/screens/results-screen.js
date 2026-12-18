@@ -95,6 +95,7 @@ export function createResultsScreen(app) {
       fountain.clear();
       const won = match.outcome === 'win';
       app.history.push({ outcome: match.outcome, rival: match.rival.name, rounds: match.round });
+      app.progress.note(match.rival.id, won, match.round);
       if (won) {
         const ids = [...match.sides.player.discard, ...match.sides.player.hand, ...match.sides.player.deck].slice(0, 10).map((c) => c.id);
         fountain.launch(ids, 640, 820, SUIT_ORDER.map((s) => SUITS[s].color).concat([COLORS.gold, '#ffffff']));

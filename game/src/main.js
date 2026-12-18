@@ -19,6 +19,7 @@ import { createSynth } from './audio/sound-synth.js';
 import { createSfx } from './audio/sfx-cues.js';
 import { createRng } from './core/shuffle-rng.js';
 import { loadDeck } from './cards/deck-storage.js';
+import { createProgress } from './core/progress-storage.js';
 import { STARTER_DECK } from './cards/deck-builder.js';
 import { createRouter } from './screens/screen-router.js';
 import { createTitleScreen } from './screens/title-screen.js';
@@ -47,6 +48,7 @@ const app = {
   sfx: createSfx(synth),
   settings: { rivalId: 'cinder', deck: shot ? loadDeckForShot() : loadDeck() },
   history: [],
+  progress: createProgress({ persist: !shot }),
   fxRandom: () => fxRng.next(),
   go: (name, p) => router.go(name, p),
   announce: (name) => {

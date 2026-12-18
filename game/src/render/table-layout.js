@@ -6,6 +6,7 @@ import { LANE_MAX } from '../core/game-config.js';
 export const LAYOUT = {
   rivalPanel: { x: 18, y: 10, w: 400, h: 92 },
   rivalHand: { cx: 640, y: 50, w: 50, h: 70 },
+  rivalVoice: { x: 800, y: 18, w: 262, h: 62 },
   rivalDeck: { x: 1110, y: 56 },
   rivalDiscard: { x: 1200, y: 56 },
   lanes: {
