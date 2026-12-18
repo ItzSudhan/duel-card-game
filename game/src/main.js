@@ -1,6 +1,19 @@
 // Boot: the canvas view, the synth, the six screens and the one frame loop. Mouse and keyboard go
 // to the current screen. ?shot=NAME&seed=N stages a screenshot scene instead of running the loop,
 // paints it twice and sets window.__shotReady.
+
+// The rules load first: suits and cards, the ways cards combine, the moon, the clash and the rival.
+import './cards/suits.js';
+import './cards/card-catalog.js';
+import './rules/combo-rules.js';
+import './rules/reactions.js';
+import './rules/moon-phase.js';
+import './rival/rival-intent.js';
+import './rival/rival-ai.js';
+import './rules/turn-flow.js';
+import './fx/deal-animation.js';
+import './fx/flip-tween.js';
+import './fx/card-fountain.js';
 import { createCanvasView } from './render/canvas-view.js';
 import { createSynth } from './audio/sound-synth.js';
 import { createSfx } from './audio/sfx-cues.js';
