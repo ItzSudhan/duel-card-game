@@ -8,8 +8,9 @@
 
 - 4 suits, told apart by shape and colour: EMBER (flame), TIDE (wave orb), GROVE (leaf) and STORM (bolt). 36 named cards, each with a cost, a value and one ability.
 - 5 ways cards combine inside a lane: PAIR / TRIO, CHAIN (three values in a row), KIN (three of one suit), the MOON bonus and six element reactions (STEAM, WILDFIRE, THUNDER, BLOOM, SQUALL, OVERGROWTH).
-- 3 rivals with readable tempers: Cinder Abbot (aggressive, easy), Vesper Gloam (trickster, medium) and Warden Moll (wall, hard).
-- Cards are dealt with weight, flip, lift on hover and snap into their slots. There are combo banners, damage numbers and screen shake, a card fountain on victory and falling ash on defeat. Every sound is synthesized with WebAudio, and all art is drawn by the game's own canvas code with no images or fonts.
+- 3 rivals with readable tempers: Cinder Abbot (aggressive, easy), Vesper Gloam (trickster, medium) and Warden Moll (wall, hard). Each says a line every round that matches its intent, and the rival screen keeps your record against each one.
+- Every lane previews its outcome as you play (HITS FOR 15, BLOCKS 9, YOU TAKE 7).
+- Cards are dealt with weight, flip, lift on hover and snap into their slots. There are combo banners, damage numbers and screen shake, a card fountain on victory and falling ash on defeat. Every sound, and the quiet night music, is synthesized with WebAudio, and all art is drawn by the game's own canvas code with no images or fonts.
 - Title screen, HOW TO PLAY, a deck builder (20–24 cards), rival select, and results screens with stats and a life chart.
 
 Controls: drag a card to a lane, or click a card and then a lane. Keys 1–9 pick a card, S plays it to STRIKE, D to WARD and Backspace takes it back. Space or Enter ends the turn. H opens help, M mutes, Esc goes back and R restarts.

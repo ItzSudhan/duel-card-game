@@ -38,6 +38,11 @@ export function createSynth() {
     get muted() {
       return muted;
     },
+    /** The audio clock in seconds, or null while locked or muted (the music scheduler waits then). */
+    now() {
+      if (muted || !unlocked || ctx === null) return null;
+      return ctx.state === 'running' ? ctx.currentTime : null;
+    },
     toggleMute() {
       muted = !muted;
       if (master) master.gain.value = muted ? 0 : 0.5;

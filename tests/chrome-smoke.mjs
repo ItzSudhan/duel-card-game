@@ -12,6 +12,7 @@ const server = await startServer(repo, 8124);
 const { child, page } = await startChrome(9334);
 const tab = await connect(page.webSocketDebuggerUrl);
 const problems = [];
+let musicNotes = 'not checked';
 const expect = (ok, message) => {
   if (!ok) problems.push(message);
 };
@@ -46,6 +47,14 @@ try {
   await sleep(500);
   expect((await screen()) === 'table', 'picking a rival starts the duel');
   expect((await round()) === 1, 'duel starts at round 1');
+
+  // The night music: once a key has unlocked audio, the duel loop schedules soft notes (count the
+  // quiet pad and arpeggio notes, which no sound effect uses).
+  await tab.eval('(() => { const s = window.__moonwake.app.synth; const tone = s.tone; window.__music = 0; s.tone = (f, d, o = {}) => { if ((o.gain ?? 1) <= 0.035) window.__music += 1; return tone(f, d, o); }; return true; })()');
+  await sleep(1600);
+  const audioClock = await tab.eval('window.__moonwake.app.synth.now()');
+  musicNotes = audioClock === null ? 'audio clock not running' : await tab.eval('window.__music');
+  if (audioClock !== null) expect(musicNotes > 0, 'the duel music schedules notes');
 
   // Drag the first hand card into STRIKE with the mouse.
   const first = await tab.eval(`(() => { const t = window.__moonwake.screens.table.debug.t; const c = t.match.sides.player.hand[0]; const s = t.bank.get(c.uid); return { x: s.x, y: s.y, cost: ${'0'} }; })()`);
@@ -102,4 +111,4 @@ if (problems.length > 0) {
   console.error('chrome smoke FAILED:\n  ' + problems.join('\n  '));
   process.exit(1);
 }
-console.log('chrome smoke: played through menus, 3+ rounds and a finished duel with no console errors');
+console.log(`chrome smoke: played through menus, 3+ rounds and a finished duel with no console errors (music notes in 1.6 s: ${musicNotes})`);

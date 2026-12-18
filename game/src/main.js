@@ -17,6 +17,7 @@ import './fx/card-fountain.js';
 import { createCanvasView } from './render/canvas-view.js';
 import { createSynth } from './audio/sound-synth.js';
 import { createSfx } from './audio/sfx-cues.js';
+import { createNightMusic } from './audio/night-music.js';
 import { createRng } from './core/shuffle-rng.js';
 import { loadDeck } from './cards/deck-storage.js';
 import { createProgress } from './core/progress-storage.js';
@@ -103,11 +104,14 @@ if (shot) {
   });
   // ?speed=N runs the clock N times faster (the browser smoke test uses it); normal play is 1.
   const speed = Math.min(8, Math.max(0.25, Number(params.get('speed')) || 1));
+  const music = createNightMusic(synth);
+  const MOODS = { table: 'duel', results: 'quiet' };
   let last = performance.now();
   const loop = (now) => {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     for (let i = 0; i < Math.ceil(speed); i += 1) router.update(dt * (speed / Math.ceil(speed)));
+    music.update(MOODS[router.current?.name] ?? 'menu');
     paint();
     requestAnimationFrame(loop);
   };
